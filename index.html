@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>钢琴演奏游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部控制栏 -->
+        <div class="top-controls">
+            <div class="file-controls">
+                <input type="file" id="pdfInput" accept=".pdf,.mid,.midi" style="display: none;">
+                <button id="loadFileBtn" class="control-btn">📁 加载琴谱</button>
+                <select id="songSelect" class="control-btn">
+                    <option value="">选择内置曲目</option>
+                    <option value="twinkle">小星星</option>
+                    <option value="happy">生日快乐</option>
+                    <option value="mary">玛丽有只小羊羔</option>
+                    <option value="ode">欢乐颂</option>
+                    <option value="canon">卡农</option>
+                    <option value="moonlight">月光奏鸣曲</option>
+                    <option value="fur_elise">致爱丽丝</option>
+                    <option value="chopsticks">筷子舞曲</option>
+                </select>
+                <span id="fileName" class="file-name">未选择文件</span>
+            </div>
+            <div class="playback-controls">
+                <button id="playBtn" class="control-btn play">▶</button>
+                <button id="pauseBtn" class="control-btn pause">⏸</button>
+                <button id="stopBtn" class="control-btn stop">⏹</button>
+            </div>
+            <div class="speed-control">
+                <label>速度:</label>
+                <input type="range" id="speedSlider" min="0.1" max="16" step="0.1" value="1">
+                <span id="speedValue">1.0x</span>
+            </div>
+        </div>
+
+        <!-- 主游戏区域 -->
+        <div class="game-area">
+            <!-- 音符下落区域 -->
+            <div class="falling-notes-area" id="fallingNotesArea">
+                <!-- 垂直分隔线 -->
+                <div class="note-lanes" id="noteLanes"></div>
+                <!-- 下落的音符 -->
+                <div class="falling-notes" id="fallingNotes"></div>
+            </div>
+            
+            <!-- 击中线 -->
+            <div class="hit-line">
+                <div class="hit-effect" id="hitEffect"></div>
+            </div>
+            
+            <!-- 钢琴键盘 -->
+            <div class="piano-container">
+                <div class="piano-keyboard" id="pianoKeyboard">
+                    <!-- 钢琴键将通过JavaScript生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部信息栏 -->
+        <div class="bottom-info">
+            <div class="score-display">
+                <span class="score-label">得分:</span>
+                <span id="scoreValue">0</span>
+            </div>
+            <div class="combo-display">
+                <span class="combo-label">连击:</span>
+                <span id="comboValue">0</span>
+            </div>
+            <div class="song-info">
+                <span id="currentSong">未选择曲目</span>
+                <span id="songProgress">00:00 / 00:00</span>
+            </div>
+            <div class="progress-display">
+                <span class="progress-label">进度:</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF.js 库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="pdf-parser.js"></script>
+    <script src="advanced-pdf-parser.js"></script>
+    <script src="sample-sheets.js"></script>
+    <script src="robust-pdf-parser.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

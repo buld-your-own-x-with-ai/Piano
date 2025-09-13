@@ -1,0 +1,497 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #000;
+    color: white;
+    overflow: hidden;
+    height: 100vh;
+}
+
+.app-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #1a1a1a 0%, #000 100%);
+}
+
+/* 顶部控制栏 */
+.top-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 100;
+}
+
+.file-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.control-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.control-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+.control-btn.play {
+    background: rgba(76, 175, 80, 0.8);
+}
+
+.control-btn.pause {
+    background: rgba(255, 193, 7, 0.8);
+}
+
+.control-btn.stop {
+    background: rgba(244, 67, 54, 0.8);
+}
+
+.file-name {
+    color: #ccc;
+    font-size: 12px;
+}
+
+.playback-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.speed-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ccc;
+}
+
+.speed-control input[type="range"] {
+    width: 100px;
+    accent-color: #4CAF50;
+}
+
+/* 主游戏区域 */
+.game-area {
+    flex: 1;
+    position: relative;
+    background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #000 100%);
+    overflow: hidden;
+}
+
+/* 音符下落区域 */
+.falling-notes-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 120px);
+    background: linear-gradient(180deg, 
+        rgba(42, 42, 42, 0.8) 0%, 
+        rgba(26, 26, 26, 0.9) 50%, 
+        rgba(0, 0, 0, 1) 100%);
+}
+
+/* 垂直分隔线 */
+.note-lanes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: visible;
+}
+
+.note-lane {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.1);
+    z-index: 1;
+}
+
+/* 下落音符 */
+.falling-notes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+}
+
+.note {
+    position: absolute;
+    border-radius: 4px;
+    transition: all 0.1s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.note.white {
+    background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
+    width: 35px;
+    height: 60px;
+}
+
+.note.black {
+    background: linear-gradient(135deg, #90EE90 0%, #32CD32 100%);
+    width: 25px;
+    height: 45px;
+}
+
+.note.hit {
+    animation: noteHit 0.4s ease-out forwards;
+}
+
+@keyframes noteHit {
+    0% { 
+        transform: scale(1); 
+        opacity: 1; 
+    }
+    50% { 
+        transform: scale(1.3); 
+        opacity: 0.8;
+        box-shadow: 0 0 20px currentColor;
+    }
+    100% { 
+        transform: scale(0.5); 
+        opacity: 0; 
+    }
+}
+
+/* 击中线 */
+.hit-line {
+    position: absolute;
+    bottom: 120px;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        #FFD700 20%, 
+        #FFA500 50%, 
+        #FFD700 80%, 
+        transparent 100%);
+    z-index: 10;
+    box-shadow: 
+        0 0 10px #FFD700,
+        0 0 20px #FFA500,
+        0 0 30px #FFD700;
+    animation: hitLineGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes hitLineGlow {
+    from { 
+        box-shadow: 
+            0 0 10px #FFD700,
+            0 0 20px #FFA500,
+            0 0 30px #FFD700;
+    }
+    to { 
+        box-shadow: 
+            0 0 15px #FFD700,
+            0 0 30px #FFA500,
+            0 0 45px #FFD700;
+    }
+}
+
+.hit-effect {
+    position: absolute;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: radial-gradient(ellipse at center, 
+        rgba(255, 215, 0, 0.6) 0%, 
+        rgba(255, 165, 0, 0.3) 50%, 
+        transparent 100%);
+    opacity: 0;
+    animation: hitEffectPulse 0.3s ease-out;
+}
+
+@keyframes hitEffectPulse {
+    0% { opacity: 0; transform: scaleY(0.5); }
+    50% { opacity: 1; transform: scaleY(1.5); }
+    100% { opacity: 0; transform: scaleY(0.5); }
+}
+
+/* 钢琴键盘 */
+.piano-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, #000 100%);
+    z-index: 5;
+}
+
+.piano-keyboard {
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 0 30px;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-width: 1200px;
+}
+
+.piano-key {
+    position: relative;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    user-select: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.piano-key.white {
+    width: calc((100vw - 60px) / 52);
+    max-width: 24px;
+    min-width: 14px;
+    height: 100px;
+    background: linear-gradient(180deg, #fff 0%, #f8f8f8 50%, #e8e8e8 100%);
+    border-radius: 0 0 3px 3px;
+    margin: 0 0.5px;
+    z-index: 1;
+    box-shadow: 
+        inset 0 -5px 10px rgba(0, 0, 0, 0.1),
+        0 2px 5px rgba(0, 0, 0, 0.2);
+    flex-shrink: 1;
+}
+
+.piano-key.black {
+    width: calc((100vw - 60px) / 88);
+    max-width: 16px;
+    min-width: 10px;
+    height: 65px;
+    background: linear-gradient(180deg, #333 0%, #222 50%, #111 100%);
+    border-radius: 0 0 2px 2px;
+    margin: 0 calc(-1 * (100vw - 60px) / 176);
+    z-index: 2;
+    position: relative;
+    box-shadow: 
+        inset 0 -3px 6px rgba(0, 0, 0, 0.3),
+        0 2px 8px rgba(0, 0, 0, 0.4);
+    flex-shrink: 1;
+}
+
+.piano-key:active, .piano-key.pressed {
+    transform: translateY(2px);
+}
+
+.piano-key.white:active, .piano-key.white.pressed {
+    background: linear-gradient(180deg, #e8e8e8 0%, #d8d8d8 50%, #c8c8c8 100%);
+    box-shadow: 
+        inset 0 2px 8px rgba(0, 0, 0, 0.2),
+        0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.piano-key.black:active, .piano-key.black.pressed {
+    background: linear-gradient(180deg, #222 0%, #111 50%, #000 100%);
+    box-shadow: 
+        inset 0 2px 6px rgba(0, 0, 0, 0.5),
+        0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.piano-key.highlight {
+    animation: keyHighlight 0.4s ease-out;
+}
+
+@keyframes keyHighlight {
+    0% { 
+        transform: translateY(0); 
+    }
+    30% { 
+        transform: translateY(3px); 
+        box-shadow: 0 0 20px #FFD700, 0 0 40px #FFA500;
+    }
+    100% { 
+        transform: translateY(0); 
+    }
+}
+
+/* 底部信息栏 */
+.bottom-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 100;
+}
+
+.score-display, .combo-display, .progress-display, .song-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.song-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.song-info span {
+    font-size: 12px;
+    color: #ccc;
+}
+
+#currentSong {
+    font-weight: bold;
+    color: #fff !important;
+}
+
+.score-label, .combo-label, .progress-label {
+    color: #ccc;
+    font-size: 14px;
+}
+
+#scoreValue {
+    color: #4CAF50;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+#comboValue {
+    color: #FFD700;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.progress-bar {
+    width: 200px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+/* 粒子效果 */
+.particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #FFD700;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: particle 1.2s ease-out forwards;
+    box-shadow: 0 0 6px #FFD700;
+}
+
+@keyframes particle {
+    0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.3) translateY(-80px) translateX(var(--random-x, 0px));
+    }
+}
+
+/* 移除滚动条样式 */
+
+/* 响应式设计 */
+@media (max-width: 1400px) {
+    .piano-keyboard {
+        min-width: 1000px;
+        padding: 0 20px;
+    }
+    
+    .piano-key.white {
+        max-width: 20px;
+        min-width: 12px;
+    }
+    
+    .piano-key.black {
+        max-width: 14px;
+        min-width: 8px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .piano-keyboard {
+        min-width: 900px;
+        padding: 0 15px;
+    }
+    
+    .piano-key.white {
+        max-width: 18px;
+        min-width: 11px;
+    }
+    
+    .piano-key.black {
+        max-width: 12px;
+        min-width: 7px;
+    }
+}
+
+@media (max-width: 768px) {
+    .top-controls {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 15px;
+    }
+    
+    .piano-keyboard {
+        min-width: 700px;
+        padding: 0 10px;
+    }
+    
+    .piano-key.white {
+        max-width: 16px;
+        min-width: 9px;
+        height: 80px;
+    }
+    
+    .piano-key.black {
+        max-width: 10px;
+        min-width: 6px;
+        height: 50px;
+    }
+    
+    .bottom-info {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 15px;
+    }
+    
+    .progress-bar {
+        width: 150px;
+    }
+}
